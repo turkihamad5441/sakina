@@ -1,0 +1,17 @@
+name: deen_app
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+dependencies:
+  flutter:
+    sdk: flutter
+  quran: ^1.3.1
+  adhan: ^2.0.0
+  geolocator: ^12.0.0
+  flutter_qiblah: ^3.0.0
+  path_provider: ^2.1.0
+  just_audio: ^0.9.40
+  shared_preferences: ^2.3.0
+  flutter_local_notifications: ^17.2.0
+  timezone: ^0.9.4
+flutter:
+  uses-material-design: true
