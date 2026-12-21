@@ -20,6 +20,7 @@ jobs:
           dependencies { coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4") }
           G
       - run: sed -i 's/android:label="[^"]*"/android:label="سكينة"/' android/app/src/main/AndroidManifest.xml
+      - run: find "$HOME/.pub-cache" -path "*flutter_qiblah*/android/build.gradle" -exec sed -i 's/jcenter()/mavenCentral()/g' {} +
       - run: |
           flutter build apk --release > log.txt 2>&1 || { cat log.txt; echo "::error::$(grep -E -A4 'error|Error|wrong|FAILURE' log.txt | head -c 1500 | tr '\n' ' ')"; exit 1; }
       - uses: actions/upload-artifact@v4
