@@ -28,7 +28,7 @@ jobs:
           flutter build apk --release > log.txt 2>&1 || { cat log.txt; echo "::error::$(grep -E -A4 'error|Error|wrong|FAILURE' log.txt | head -c 1500 | tr '\n' ' ')"; exit 1; }
       - uses: actions/upload-artifact@v4
         with: {name: android-apk, path: build/app/outputs/flutter-apk/app-release.apk}
-      - run: gh release create android-${{ github.run_number }} build/app/outputs/flutter-apk/app-release.apk --title "سكينة أندرويد" --notes "نسخة تجريبية"
+      - run: gh release create android-${{ github.run_number }} build/app/outputs/flutter-apk/app-release.apk --title "سكينة أندرويد" --notes "تطبيق سكينة: صدقة جارية عني وعن أبي وأمي. نسخة تجريبية"
         env:
           GH_TOKEN: ${{ github.token }}
   ios:
@@ -43,6 +43,6 @@ jobs:
       - run: mkdir Payload && cp -r build/ios/iphoneos/Runner.app Payload/ && zip -qr sakina-unsigned.ipa Payload
       - uses: actions/upload-artifact@v4
         with: {name: ios-unsigned-ipa, path: sakina-unsigned.ipa}
-      - run: gh release create ios-${{ github.run_number }} sakina-unsigned.ipa --title "سكينة آيفون" --notes "نسخة تجريبية"
+      - run: gh release create ios-${{ github.run_number }} sakina-unsigned.ipa --title "سكينة آيفون" --notes "تطبيق سكينة: صدقة جارية عني وعن أبي وأمي. نسخة تجريبية"
         env:
           GH_TOKEN: ${{ github.token }}

@@ -37,7 +37,7 @@ class _HomeState extends State<Home> {
   int tab = 0;
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('سكينة')),
+        appBar: AppBar(title: const Column(children: [Text('سكينة'), Text('صدقة جارية عني وعن أبي وأمي', style: TextStyle(fontSize: 12))])),
         body: const [PrayerPage(), QuranPage(), QiblaPage(), AdhkarPage(), StreakPage()][tab],
         bottomNavigationBar: NavigationBar(
           selectedIndex: tab,
