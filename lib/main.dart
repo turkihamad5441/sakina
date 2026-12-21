@@ -37,7 +37,15 @@ class _HomeState extends State<Home> {
   int tab = 0;
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Column(children: [Text('سكينة'), Text('صدقة جارية عني وعن أبي وأمي', style: TextStyle(fontSize: 12))])),
+        appBar: AppBar(title: const Column(children: [Text('سكينة'), Text('صدقة جارية عني وعن أبي وأمي', style: TextStyle(fontSize: 12))]), actions: [
+          IconButton(
+              icon: const Icon(Icons.info_outline),
+              onPressed: () => showDialog(
+                  context: context,
+                  builder: (_) => const AlertDialog(
+                      title: Text('عن سكينة'),
+                      content: Text('تطبيق مجاني للصلاة والقرآن والقبلة والأذكار.\nصدقة جارية عني وعن أبي وأمي.\nاللهم تقبّلها منا، واجعل أجرها لنا ولهم ولكل من نشرها.')))),
+        ]),
         body: const [PrayerPage(), QuranPage(), QiblaPage(), AdhkarPage(), StreakPage()][tab],
         bottomNavigationBar: NavigationBar(
           selectedIndex: tab,
