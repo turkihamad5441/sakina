@@ -14,7 +14,7 @@ jobs:
       - run: flutter create --platforms=android . && { flutter pub get > log.txt 2>&1 || { echo "::error::$(tail -c 1500 log.txt | tr "\n" " ")"; exit 1; }; }
       - run: find ~/.pub-cache -name build.gradle -exec sed -i 's/jcenter()/mavenCentral()/g' {} +
       - run: |
-          for p in INTERNET ACCESS_FINE_LOCATION POST_NOTIFICATIONS; do
+          for p in INTERNET ACCESS_COARSE_LOCATION ACCESS_FINE_LOCATION POST_NOTIFICATIONS; do
             sed -i "s|<application|<uses-permission android:name=\"android.permission.$p\"/>\n    <application|" android/app/src/main/AndroidManifest.xml
           done
           cat >> android/app/build.gradle.kts <<'G'

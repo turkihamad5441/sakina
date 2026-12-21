@@ -22,7 +22,11 @@ Future<void> main() async {
       iOS: DarwinInitializationSettings()));
   runApp(MaterialApp(
     debugShowCheckedModeBanner: false,
-    theme: ThemeData(colorSchemeSeed: Colors.teal),
+    theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF0F5C4A), secondary: const Color(0xFFC9A24B)),
+        scaffoldBackgroundColor: const Color(0xFFF7F4EC),
+        appBarTheme: const AppBarTheme(backgroundColor: Color(0xFF0F5C4A), foregroundColor: Colors.white, centerTitle: true, toolbarHeight: 72),
+        cardTheme: const CardThemeData(color: Colors.white, margin: EdgeInsets.symmetric(horizontal: 16, vertical: 6))),
     home: const Directionality(textDirection: TextDirection.rtl, child: Home()),
   ));
 }
@@ -81,6 +85,7 @@ class _PrayerState extends State<PrayerPage> {
     final t = PrayerTimes.today(Coordinates(pos.latitude, pos.longitude),
         CalculationMethod.umm_al_qura.getParameters());
     final m = {'الفجر': t.fajr, 'الظهر': t.dhuhr, 'العصر': t.asr, 'المغرب': t.maghrib, 'العشاء': t.isha};
+    try {
     await notes.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
         ?.requestNotificationsPermission();
     await notes.cancelAll();
@@ -104,6 +109,9 @@ class _PrayerState extends State<PrayerPage> {
         );
       }
     }
+    } catch (e) {
+      debugPrint('notifications: $e');
+    }
     return m;
   }
 
@@ -115,9 +123,12 @@ class _PrayerState extends State<PrayerPage> {
           if (!s.hasData) return const Center(child: CircularProgressIndicator());
           return ListView(children: [
             for (final e in s.data!.entries)
-              ListTile(
-                  title: Text(e.key),
-                  trailing: Text(TimeOfDay.fromDateTime(e.value.toLocal()).format(c))),
+              Card(
+                  child: ListTile(
+                      leading: const Icon(Icons.mosque, color: Color(0xFFC9A24B)),
+                      title: Text(e.key, style: const TextStyle(fontSize: 22)),
+                      trailing: Text(TimeOfDay.fromDateTime(e.value.toLocal()).format(c),
+                          style: const TextStyle(fontSize: 20)))),
           ]);
         },
       );
