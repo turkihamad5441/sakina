@@ -25,6 +25,11 @@ jobs:
       - run: find "$HOME/.pub-cache" -path "*flutter_qiblah*/android/build.gradle" -exec sed -i 's/jcenter()/mavenCentral()/g' {} +
       - run: find "$HOME/.pub-cache" \( -path "*flutter_qiblah*/android/build.gradle*" -o -path "*flutter_compass*/android/build.gradle*" \) -exec sed -i -E 's/(compileSdk(Version)?)([ =]+)[A-Za-z0-9_.]+/\1\3 36/' {} +
       - run: |
+          printf '%s\n' '-keep class com.dexterous.** { *; }' '-keepattributes Signature' '-keep class com.google.gson.reflect.TypeToken { *; }' '-keep class * extends com.google.gson.reflect.TypeToken' > android/app/proguard-rules.pro
+          R=com.dexterous.flutterlocalnotifications
+          sed -i "s|</application>|<receiver android:exported=\"false\" android:name=\"$R.ScheduledNotificationReceiver\"/><receiver android:exported=\"false\" android:name=\"$R.ScheduledNotificationBootReceiver\"><intent-filter><action android:name=\"android.intent.action.BOOT_COMPLETED\"/></intent-filter></receiver></application>|" android/app/src/main/AndroidManifest.xml
+          sed -i 's|<application|<uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>\n    <application|' android/app/src/main/AndroidManifest.xml
+      - run: |
           flutter build apk --release > log.txt 2>&1 || { cat log.txt; echo "::error::$(grep -E -A4 'error|Error|wrong|FAILURE' log.txt | head -c 1500 | tr '\n' ' ')"; exit 1; }
       - uses: actions/upload-artifact@v4
         with: {name: android-apk, path: build/app/outputs/flutter-apk/app-release.apk}

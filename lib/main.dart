@@ -27,7 +27,7 @@ Future<void> main() async {
         scaffoldBackgroundColor: const Color(0xFFF7F4EC),
         appBarTheme: const AppBarTheme(backgroundColor: Color(0xFF0F5C4A), foregroundColor: Colors.white, centerTitle: true, toolbarHeight: 72),
         cardTheme: const CardThemeData(color: Colors.white, margin: EdgeInsets.symmetric(horizontal: 16, vertical: 6))),
-    home: const Directionality(textDirection: TextDirection.rtl, child: Home()),
+    home: const Directionality(textDirection: TextDirection.rtl, child: Gate()),
   ));
 }
 
@@ -68,6 +68,7 @@ class _HomeState extends State<Home> {
 Future<Position> locate() async {
   var p = await Geolocator.checkPermission();
   if (p == LocationPermission.denied) p = await Geolocator.requestPermission();
+  if (!await Geolocator.isLocationServiceEnabled()) throw 'الموقع مغلق';
   return Geolocator.getCurrentPosition();
 }
 
@@ -78,7 +79,7 @@ class PrayerPage extends StatefulWidget {
 }
 
 class _PrayerState extends State<PrayerPage> {
-  late final Future<Map<String, DateTime>> times = load();
+  late Future<Map<String, DateTime>> times = load();
 
   Future<Map<String, DateTime>> load() async {
     final pos = await locate();
@@ -119,16 +120,38 @@ class _PrayerState extends State<PrayerPage> {
   Widget build(BuildContext context) => FutureBuilder(
         future: times,
         builder: (c, s) {
-          if (s.hasError) return const Center(child: Text('فعّل الموقع ثم أعد فتح التطبيق'));
+          if (s.hasError) {
+            return Center(
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+              const Text('شغّل الموقع واسمح للتطبيق به'),
+              const SizedBox(height: 12),
+              FilledButton(onPressed: () => setState(() { times = load(); }), child: const Text('إعادة المحاولة')),
+              const TextButton(onPressed: Geolocator.openAppSettings, child: Text('إعدادات التطبيق')),
+            ]));
+          }
           if (!s.hasData) return const Center(child: CircularProgressIndicator());
-          return ListView(children: [
+          String at(DateTime t) => TimeOfDay.fromDateTime(t.toLocal()).format(c);
+          final rest = s.data!.entries.where((e) => e.value.isAfter(DateTime.now())).toList();
+          return ListView(padding: const EdgeInsets.symmetric(vertical: 12), children: [
+            Container(
+              margin: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(24),
+              decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(28),
+                  gradient: const LinearGradient(colors: [Color(0xFF0F5C4A), Color(0xFF083528)])),
+              child: Column(children: [
+                const Text('الصلاة القادمة', style: TextStyle(color: Colors.white70)),
+                Text(rest.isEmpty ? 'الفجر غداً' : rest.first.key,
+                    style: const TextStyle(color: Color(0xFFE5C678), fontSize: 36)),
+                if (rest.isNotEmpty) Text(at(rest.first.value), style: const TextStyle(color: Colors.white, fontSize: 24)),
+              ]),
+            ),
             for (final e in s.data!.entries)
               Card(
                   child: ListTile(
                       leading: const Icon(Icons.mosque, color: Color(0xFFC9A24B)),
                       title: Text(e.key, style: const TextStyle(fontSize: 22)),
-                      trailing: Text(TimeOfDay.fromDateTime(e.value.toLocal()).format(c),
-                          style: const TextStyle(fontSize: 20)))),
+                      trailing: Text(at(e.value), style: const TextStyle(fontSize: 20)))),
           ]);
         },
       );
@@ -140,18 +163,50 @@ const reciters = {
   'المنشاوي': 'https://server10.mp3quran.net/minsh/',
 };
 
-class QuranPage extends StatelessWidget {
+class QuranPage extends StatefulWidget {
   const QuranPage({super.key});
   @override
-  Widget build(BuildContext context) => ListView.builder(
-        itemCount: quran.totalSurahCount,
-        itemBuilder: (c, i) => ListTile(
-          leading: Text('${i + 1}'),
-          title: Text(quran.getSurahNameArabic(i + 1)),
-          onTap: () => Navigator.push(c, MaterialPageRoute(
-              builder: (_) => Directionality(textDirection: TextDirection.rtl, child: Surah(i + 1)))),
+  State<QuranPage> createState() => _QuranState();
+}
+
+class _QuranState extends State<QuranPage> {
+  String q = '';
+  @override
+  Widget build(BuildContext context) {
+    final list = [
+      for (var i = 1; i <= quran.totalSurahCount; i++)
+        if (quran.getSurahNameArabic(i).contains(q.trim())) i
+    ];
+    return Column(children: [
+      Padding(
+        padding: const EdgeInsets.all(16),
+        child: TextField(
+          onChanged: (v) => setState(() => q = v),
+          decoration: InputDecoration(
+              hintText: 'ابحث عن سورة', prefixIcon: const Icon(Icons.search),
+              filled: true, border: OutlineInputBorder(borderRadius: BorderRadius.circular(30))),
         ),
-      );
+      ),
+      Expanded(
+        child: ListView.builder(
+          itemCount: list.length,
+          itemBuilder: (c, k) {
+            final i = list[k];
+            return Card(
+              child: ListTile(
+                leading: CircleAvatar(backgroundColor: const Color(0xFF0F5C4A), foregroundColor: Colors.white, child: Text('$i')),
+                title: Text(quran.getSurahNameArabic(i), style: const TextStyle(fontSize: 22)),
+                subtitle: Text('عدد الآيات: ${quran.getVerseCount(i)}'),
+                trailing: const Icon(Icons.chevron_left),
+                onTap: () => Navigator.push(c, MaterialPageRoute(
+                    builder: (_) => Directionality(textDirection: TextDirection.rtl, child: Surah(i)))),
+              ),
+            );
+          },
+        ),
+      ),
+    ]);
+  }
 }
 
 class Surah extends StatefulWidget {
@@ -291,4 +346,56 @@ class _AdhkarState extends State<AdhkarPage> {
             onLongPress: () => setState(() => counts[i] = 0),
           )),
       ]);
+}
+
+// دخول محلي: الاسم يُحفظ في الجوال فقط، بدون كلمة مرور
+class Gate extends StatefulWidget {
+  const Gate({super.key});
+  @override
+  State<Gate> createState() => _GateState();
+}
+
+class _GateState extends State<Gate> {
+  String? name;
+  bool ready = false;
+  final field = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    SharedPreferences.getInstance().then((p) => setState(() {
+          name = p.getString('name');
+          ready = true;
+        }));
+  }
+
+  Future<void> enter() async {
+    final v = field.text.trim();
+    if (v.isEmpty) return;
+    (await SharedPreferences.getInstance()).setString('name', v);
+    setState(() => name = v);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!ready) return const Scaffold();
+    if (name != null) return const Home();
+    return Scaffold(
+      body: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(32),
+          child: Column(children: [
+            const Icon(Icons.mosque, size: 96, color: Color(0xFF0F5C4A)),
+            const Text('سكينة', style: TextStyle(fontSize: 44)),
+            const Text('صدقة جارية عني وعن أبي وأمي'),
+            const SizedBox(height: 32),
+            TextField(controller: field, onSubmitted: (_) => enter(),
+                decoration: const InputDecoration(labelText: 'اسمك', border: OutlineInputBorder())),
+            const SizedBox(height: 16),
+            FilledButton(onPressed: enter, child: const Text('دخول')),
+          ]),
+        ),
+      ),
+    );
+  }
 }
