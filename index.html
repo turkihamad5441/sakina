@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="سكينة" />
+  <title>سكينة</title>
+  <style>
+    :root {
+      --bg: #f4f8f7;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --accent: #0f766e;
+      --accent-soft: #e6f4f1;
+      --border: #d8e4e2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 14px 40px;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.75;
+    }
+    .app {
+      max-width: 780px;
+      margin: 0 auto;
+      display: grid;
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+    }
+    .header-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    h1, h2 {
+      margin: 0 0 8px;
+      font-weight: 700;
+    }
+    h1 { font-size: 24px; color: var(--accent); }
+    h2 { font-size: 18px; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    input, textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fbfdfd;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 14px;
+    }
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .btn-soft {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .sadaqa-preview {
+      margin-top: 12px;
+      padding: 16px;
+      border-radius: 16px;
+      background: var(--accent-soft);
+      border-right: 4px solid var(--accent);
+    }
+    .sadaqa-title {
+      font-weight: 700;
+      font-size: 16px;
+      margin-bottom: 6px;
+    }
+    .counter-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .counter-num {
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .hint {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="card">
+      <div class="header-row">
+        <div>
+          <h1>سكينة</h1>
+          <div id="welcomeText">مساحة جديدة جاهزة لتكتب فيها نصوصك من البداية.</div>
+        </div>
+        <span class="badge" id="accountBadge">الحالة: زائر</span>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="loginInput">تسجيل الدخول (اسم أو بريد إلكتروني)</label>
+          <input id="loginInput" type="text" placeholder="اكتب اسمك أو بريدك للدخول" />
+        </div>
+        <div>
+          <label for="siteTitleInput">عنوان الصفحة أو النبذة الجديدة</label>
+          <input id="siteTitleInput" type="text" placeholder="اكتب النص التعريفي الجديد هنا" />
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn-primary" id="loginBtn">تسجيل الدخول</button>
+        <button type="button" class="btn-soft" id="logoutBtn">تسجيل الخروج</button>
+        <button type="button" class="btn-soft" id="updateIntroBtn">حفظ النص الجديد</button>
+      </div>
+      <div class="hint">ملاحظة: تسجيل الدخول هنا واجهة مباشرة وسهلة، ويمكن ربطها لاحقًا بمزوّد دخول خارجي عند الحاجة.</div>
+    </section>
+
+    <section class="card">
+      <h2>صفحة الصدقة الجارية</h2>
+      <div class="sadaqa-preview">
+        <div class="sadaqa-title" id="displaySadaqaTitle">الصدقة الجارية</div>
+        <div id="displaySadaqaBody">اكتب هنا اسم المتوفى أو نص الصدقة والدعاء.</div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="sadaqaName">الاسم أو عنوان الصدقة</label>
+          <input id="sadaqaName" type="text" placeholder="اكتب الاسم أو العنوان" />
+        </div>
+        <div>
+          <label for="sadaqaBody">النص أو الدعاء</label>
+          <input id="sadaqaBody" type="text" placeholder="اكتب النص أو الدعاء" />
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn-primary" id="saveSadaqaBtn">تحديث الصدقة</button>
+        <button type="button" class="btn-soft" id="clearSadaqaBtn">إفراغ النص</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>العداد</h2>
+      <div class="counter-box">
+        <div class="counter-num" id="counterDisplay">0</div>
+        <div class="actions" style="margin-top: 0;">
+          <button type="button" class="btn-primary" id="incCounterBtn">+1</button>
+          <button type="button" class="btn-soft" id="resetCounterBtn">تصفير</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const accountBadge = document.getElementById("accountBadge");
+    const loginInput = document.getElementById("loginInput");
+    const welcomeText = document.getElementById("welcomeText");
+    const siteTitleInput = document.getElementById("siteTitleInput");
+
+    document.getElementById("loginBtn").addEventListener("click", () => {
+      const val = loginInput.value.trim();
+      accountBadge.textContent = val ? `الحالة: مسجل (${val})` : "الحالة: مسجل الدخول";
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      loginInput.value = "";
+      accountBadge.textContent = "الحالة: زائر";
+    });
+
+    document.getElementById("updateIntroBtn").addEventListener("click", () => {
+      const txt = siteTitleInput.value.trim();
+      if (txt) {
+        welcomeText.textContent = txt;
+      }
+    });
+
+    const displaySadaqaTitle = document.getElementById("displaySadaqaTitle");
+    const displaySadaqaBody = document.getElementById("displaySadaqaBody");
+    const sadaqaName = document.getElementById("sadaqaName");
+    const sadaqaBody = document.getElementById("sadaqaBody");
+
+    document.getElementById("saveSadaqaBtn").addEventListener("click", () => {
+      const nameVal = sadaqaName.value.trim();
+      const bodyVal = sadaqaBody.value.trim();
+      if (nameVal) displaySadaqaTitle.textContent = nameVal;
+      if (bodyVal) displaySadaqaBody.textContent = bodyVal;
+    });
+
+    document.getElementById("clearSadaqaBtn").addEventListener("click", () => {
+      sadaqaName.value = "";
+      sadaqaBody.value = "";
+      displaySadaqaTitle.textContent = "";
+      displaySadaqaBody.textContent = "";
+    });
+
+    let count = 0;
+    const counterDisplay = document.getElementById("counterDisplay");
+    document.getElementById("incCounterBtn").addEventListener("click", () => {
+      count += 1;
+      counterDisplay.textContent = count;
+    });
+    document.getElementById("resetCounterBtn").addEventListener("click", () => {
+      count = 0;
+      counterDisplay.textContent = count;
+    });
+  </script>
+</body>
+</html>
